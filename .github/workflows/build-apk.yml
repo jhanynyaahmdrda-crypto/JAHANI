@@ -35,6 +35,19 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install buildozer "cython==0.29.36"
 
+      - name: Bootstrap Android SDK
+        continue-on-error: true
+        run: buildozer -v android debug
+
+      - name: Install stable Android build tools
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          SDKMANAGER="$(find "$SDK" -type f -name sdkmanager | head -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
+          yes | "$SDKMANAGER" --sdk_root="$SDK" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          test -x "$SDK/build-tools/35.0.0/aidl"
+
       - name: Build debug APK
         run: buildozer -v android debug
 
